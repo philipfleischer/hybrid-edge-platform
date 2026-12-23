@@ -221,3 +221,55 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---- Project-specific (hybrid-edge-platform) ----
+# The finished reference solution and the step-by-step plan live here. Never committed.
+/DO_NOT_INCLUDE
+
+# Personal Claude Code context (CLAUDE.md is shared, this one is not)
+CLAUDE.local.md
+
+# OS and editor noise
+.DS_Store
+**/.DS_Store
+
+# Terraform / OpenTofu: never commit state, plans or provider caches
+**/.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfplan
+tfplan
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Ansible
+*.retry
+.ansible/
+vault-password*
+
+# Secrets and keys (belt and braces)
+*.pem
+*.key
+*.crt
+*.p12
+wg-*.conf
+*.kubeconfig
+kubeconfig*
+.env
+.env.*
+!.env.example
+
+# Local build and test output
+bin/
+coverage.out
+results/
+out/

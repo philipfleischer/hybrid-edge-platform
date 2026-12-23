@@ -2,7 +2,7 @@
 
 A hybrid platform with an Azure hub and an edge site, built entirely from code. The edge site runs services that authenticate each other with short-lived certificates, and it has to keep working when the link to Azure is slow, lossy or cut. My master's thesis ([edge-cert-auth-study](https://github.com/philipfleischer/edge-cert-auth-study)) measures exactly that part, and this repository is the platform around it.
 
-Status: started November 2026. Nothing is built yet and the plan is below.
+Status: started November 2026. Nothing is built yet. The architecture, the technology choices and a milestone plan (M0 to M9, plus M4B) are written down, and the build order is below.
 
 ## What the platform is
 
@@ -31,7 +31,7 @@ The diagram source is [`docs/diagrams/00-architecture-overview.drawio`](docs/dia
 
 | Technology | Role | Why this one |
 |---|---|---|
-| Terraform | Builds everything in Azure | The most requested IaC tool in Norwegian cloud job ads, and it works across clouds. I also learn Bicep for AZ-104, but the platform uses Terraform. |
+| Terraform | Builds everything in Azure | The most requested IaC tool in Norwegian cloud job ads, and it works across clouds. Bicep and PowerShell are covered in milestone M4B because many Azure environments use them, but the platform itself uses Terraform. |
 | GitHub Actions with OIDC | Plan, scan and apply on every change | Federated sign-in to Azure means no long-lived service principal secret. Checkov scans the Terraform code before it is applied. |
 | Ansible | Sets up the edge nodes: hardening, WireGuard, K3s | Edge nodes are not cloud resources, so they need configuration management. Ansible is agentless and widely used for on-premises servers. |
 | Microsoft Entra ID | Identity for people, roles and workload federation | The centre of security in Azure. RBAC, Conditional Access and PIM for people. Workload identity federation lets edge services use Azure without secrets. PIM needs an Entra ID P2 licence, so that part depends on a trial. |
@@ -65,6 +65,16 @@ It is also one project instead of many. My thesis studies how certificate-based 
 - **Security:** guardrails with Azure Policy, posture with Defender for Cloud, detection rules in KQL, an incident runbook, and a threat and risk assessment of the platform.
 - **Research:** designing experiments, measuring carefully and turning measurements into design advice (through the thesis).
 
+## Build order
+
+The platform is built one milestone at a time, in three phases. The first phase is a broad cloud and infrastructure core, because that is the base the rest depends on. The thesis testbed needs parts of it early, so the first branches of M4 (platform) and M5 (identity) are done ahead of the rest, in time for the feasibility test in April 2027.
+
+| Phase | Milestones | Content |
+|---|---|---|
+| 1. Broad core | M0 to M4, M4B | Repository and CI (M0), Azure foundation (M1), CI/CD with OIDC (M2), edge nodes with Ansible, WireGuard and K3s (M3), platform with network policies, Prometheus and Grafana (M4), and M4B: Bicep, PowerShell, backup, alerts, a small migration scenario and an Entra ID base |
+| 2. Identity and the testbed | M5, M6, M8 | SPIRE and federation to Entra ID (M5), a Go service with mutual TLS (M6), and the partition experiment that connects to the thesis (M8) |
+| 3. Security and polish | M7, M9 | Azure Policy, Defender for Cloud and Sentinel with KQL rules as code (M7), polish and write-up (M9), and an optional AI-assisted red and blue team exercise |
+
 ## Courses and certifications (current timeplan)
 
 The plan is to let the courses, the certifications and the platform support each other, so that the same work counts more than once.
@@ -73,11 +83,11 @@ This plan will change depending on summer internship opportunities.
 | Period | Course or certification | How it feeds the platform |
 |---|---|---|
 | Autumn 2026 | IN5700 Fog and cloud computing, IN5020 Distributed systems, TEK5520 Cybersecurity in industrial systems | Edge-fog-cloud architecture, failure models and consistency, and the energy and OT background for the substation scenario. |
-| Winter 2026/27 | AZ-104 Azure Administrator | The Azure foundation: identity, networking, compute, storage and monitoring. Milestone M0 is built at the same time. |
-| Spring 2027 | IN4180 Cyber operations, with SC-200 Security Operations Analyst | Monitoring, detection and incident response. Gives the Sentinel rules and the incident runbook. |
+| Winter 2026/27 | AZ-104 Azure Administrator (exam planned 22 to 23 December 2026) | The Azure foundation: identity, networking, compute, storage and monitoring. Milestone M0 is built at the same time. |
+| Spring 2027 | IN4180 Cyber operations, with SC-200 Security Operations Analyst as an optional certification | Monitoring, detection and incident response. Gives the Sentinel rules and the incident runbook. |
 | Spring 2027 | IN5080 Security and risk management | Threat and risk assessment of the platform, and a DPIA for the clinic scenario where patient data is involved. |
 | Spring 2027 | IN5031 Protocols and AI for the future Internet | Network quality of service, IoT and smart grids. Supports the work on degraded links. |
-| Summer 2027 | Terraform Associate, CKA | Terraform and Kubernetes are used every day in the platform and in the thesis. |
+| Spring and summer 2027 | Terraform Associate (planned May 2027), then CKA or AZ-305 | Terraform and Kubernetes are used every day in the platform and in the thesis. |
 | Autumn 2027 to spring 2028 | Thesis; CKS and SC-500 Cloud and AI Security Engineer if time allows | Hardening Kubernetes and securing Azure workloads, applied to the platform. |
 | Planned for Later | SC-100 Cybersecurity Architect | Architecture-level security design, after some work experience. |
 
